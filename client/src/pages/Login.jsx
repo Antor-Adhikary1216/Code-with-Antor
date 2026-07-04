@@ -1,10 +1,11 @@
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, Link, useLocation, useNavigate } from "react-router-dom";
 import Container from "../components/common/Container";
+import GoogleSignInButton from "../components/auth/GoogleSignInButton";
 import LoginForm from "../components/auth/LoginForm";
 import useAuth from "../hooks/useAuth";
 
 export default function Login() {
-  const { user, login, isFirebaseConfigured } = useAuth();
+  const { user, login, loginWithGoogle, isFirebaseConfigured } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const destination = location.state?.from?.pathname || "/dashboard";
@@ -14,8 +15,11 @@ export default function Login() {
   }
 
   async function handleLogin(email, password) {
-    await login(email, password);
-    navigate(destination, { replace: true });
+    const credential = await login(email, password);
+    navigate(
+      credential.user.emailVerified ? destination : "/verify-email",
+      { replace: true },
+    );
   }
 
   return (
@@ -32,6 +36,25 @@ export default function Login() {
               onSubmit={handleLogin}
               isConfigured={isFirebaseConfigured}
             />
+            <div className="my-6 flex items-center gap-3 text-xs text-ink-600">
+              <span className="h-px flex-1 bg-ink-950/10" />
+              or
+              <span className="h-px flex-1 bg-ink-950/10" />
+            </div>
+            <GoogleSignInButton
+              onSignIn={loginWithGoogle}
+              isConfigured={isFirebaseConfigured}
+              onSuccess={() => navigate(destination, { replace: true })}
+            />
+            <p className="mt-7 text-center text-sm text-ink-600">
+              New here?{" "}
+              <Link
+                to="/register"
+                className="font-extrabold text-violet-500 hover:text-ink-950"
+              >
+                Create an account
+              </Link>
+            </p>
           </div>
         </div>
       </Container>

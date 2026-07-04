@@ -19,6 +19,19 @@ const userSchema = new mongoose.Schema(
       default: "",
       trim: true,
     },
+    emailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    emailVerifiedAt: {
+      type: Date,
+      default: null,
+    },
+    authProvider: {
+      type: String,
+      default: "password",
+      trim: true,
+    },
     role: {
       type: String,
       enum: ["user", "admin"],

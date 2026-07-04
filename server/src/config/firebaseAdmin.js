@@ -7,17 +7,20 @@ const firebaseCredentials = {
   privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
 };
 
-export const isFirebaseAdminConfigured =
-  Object.values(firebaseCredentials).every(Boolean);
+const hasServiceAccount = Object.values(firebaseCredentials).every(Boolean);
+export const isFirebaseAdminConfigured = Boolean(firebaseCredentials.projectId);
 
 let firebaseAdminAuth = null;
 
 if (isFirebaseAdminConfigured) {
-  const firebaseApp =
-    getApps()[0] ||
-    initializeApp({
+  const firebaseOptions = {
+    projectId: firebaseCredentials.projectId,
+    ...(hasServiceAccount && {
       credential: cert(firebaseCredentials),
-    });
+    }),
+  };
+
+  const firebaseApp = getApps()[0] || initializeApp(firebaseOptions);
 
   firebaseAdminAuth = getAuth(firebaseApp);
 }

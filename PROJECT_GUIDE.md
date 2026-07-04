@@ -66,13 +66,15 @@ client/
 ### Authentication flow
 
 1. The visitor submits `LoginForm`.
-2. `AuthProvider.login` sends the credentials to Firebase.
-3. Firebase restores the user automatically on future page loads.
-4. `PrivateRoute` waits for that check. It opens the dashboard for a user or
-   redirects a guest to `/login`.
-5. The dashboard gets a Firebase ID token and sends it to
+2. `AuthProvider` sends email/password or Google credentials to Firebase.
+3. Email/password registration sends a verification link; Google accounts are
+   already verified by Google.
+4. Firebase restores the user automatically on future page loads.
+5. `PrivateRoute` waits for that check. It redirects guests to `/login` and
+   unverified accounts to `/verify-email`.
+6. The dashboard gets a Firebase JWT ID token and sends it to
    `POST /api/auth/session`.
-6. The backend verifies the token before creating or returning the MongoDB user
+7. The backend verifies the token before creating or returning the MongoDB user
    profile.
 
 Keeping Firebase behavior in `AuthProvider` means pages do not need to know how

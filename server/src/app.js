@@ -32,6 +32,12 @@ app.get("/api/health", (_request, response) => {
       firebaseAdmin: isFirebaseAdminConfigured
         ? "configured"
         : "not configured",
+      jwt: isFirebaseAdminConfigured
+        ? "Firebase ID token verification ready"
+        : "not configured",
+      emailVerification: isFirebaseAdminConfigured
+        ? "Firebase verification ready"
+        : "not configured",
     },
   });
 });

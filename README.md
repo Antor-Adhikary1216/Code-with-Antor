@@ -14,8 +14,9 @@ Express, MongoDB, and Firebase Authentication.
 2. Copy `client/.env.example` to `client/.env` and `server/.env.example` to
    `server/.env`.
 
-3. Add your Firebase and MongoDB credentials. The public portfolio still works
-   without them; sign-in and database APIs will show clear setup messages.
+3. Add your Firebase and MongoDB credentials. Firebase ID tokens are the JWTs
+   verified by the backend. The public portfolio still works without services;
+   protected features show clear setup messages.
 
 4. Start the frontend and backend together:
 
@@ -36,3 +37,11 @@ npm run build
 
 See [PROJECT_GUIDE.md](./PROJECT_GUIDE.md) for the complete folder structure and
 request flow in simple English.
+
+## Authentication
+
+- Email/password registration sends a Firebase verification email.
+- Unverified email/password accounts cannot open protected routes.
+- Google sign-in uses Firebase popup authentication and is already verified by
+  Google.
+- The backend verifies Firebase JWT ID tokens before syncing users to MongoDB.
