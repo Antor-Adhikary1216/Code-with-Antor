@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Antor logo</title>
+  <rect width="64" height="64" rx="20" fill="#c9ff57"/>
+  <path d="M17 46 29 17h7l12 29h-8l-2.3-6H27l-2.3 6H17Zm12.4-13h5.9l-3-8-2.9 8Z" fill="#09090b"/>
+  <circle cx="48" cy="17" r="6" fill="#a99af8"/>
+</svg>

@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #09090b;
+  --color-ink-900: #111114;
+  --color-ink-800: #27272a;
+  --color-ink-600: #68686f;
+  --color-cream-50: #f7f7f2;
+  --color-cream-100: #ecece5;
+  --color-acid-400: #c9ff57;
+  --color-acid-500: #b9ed46;
+  --color-violet-400: #a99af8;
+  --color-violet-500: #8d7bea;
+  --color-coral-500: #ff7358;
+  --color-coral-600: #ee5f44;
+  --color-mint-400: #72dfc2;
+  --font-sans: "Manrope", "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-ink-950);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--color-ink-950);
+  background: var(--color-cream-50);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  color: var(--color-ink-950);
+  background: var(--color-acid-400);
+}
+
+button,
+a,
+input,
+textarea {
+  transition-duration: 180ms;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgb(201 255 87 / 55%);
+  outline-offset: 3px;
+}
+
+.display-text {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  width: 1.75rem;
+  height: 1px;
+  content: "";
+  background: currentColor;
+}
+
+.button-primary,
+.button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.35rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.button-primary {
+  color: var(--color-ink-950);
+  background: var(--color-acid-400);
+}
+
+.button-primary:hover {
+  background: white;
+  transform: translateY(-2px);
+}
+
+.button-secondary {
+  color: currentColor;
+  border: 1px solid rgb(255 255 255 / 22%);
+}
+
+.button-secondary:hover {
+  border-color: var(--color-acid-400);
+  color: var(--color-acid-400);
+  transform: translateY(-2px);
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  color: var(--color-ink-950);
+  background: var(--color-cream-50);
+  border: 1px solid rgb(9 9 11 / 12%);
+  border-radius: 1rem;
+}
+
+.form-input:hover {
+  border-color: rgb(9 9 11 / 28%);
+}
+
+.form-input:focus {
+  border-color: var(--color-violet-500);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(141 123 234 / 12%);
+}
+
+.grid-noise {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 5%) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
