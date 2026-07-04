@@ -3,7 +3,11 @@ import express from "express";
 import helmet from "helmet";
 import morgan from "morgan";
 import { isDatabaseConnected } from "./config/db.js";
-import { isFirebaseAdminConfigured } from "./config/firebaseAdmin.js";
+import {
+  hasFirebaseAdminCredentials,
+  isFirebaseAdminConfigured,
+} from "./config/firebaseAdmin.js";
+import { isEmailVerificationConfigured } from "./services/emailVerification.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorMiddleware.js";
 import authRoutes from "./routes/authRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
@@ -32,12 +36,15 @@ app.get("/api/health", (_request, response) => {
       firebaseAdmin: isFirebaseAdminConfigured
         ? "configured"
         : "not configured",
+      firebaseCredentials: hasFirebaseAdminCredentials
+        ? "service account ready"
+        : "token verification only",
       jwt: isFirebaseAdminConfigured
         ? "Firebase ID token verification ready"
         : "not configured",
-      emailVerification: isFirebaseAdminConfigured
-        ? "Firebase verification ready"
-        : "not configured",
+      emailVerification: isEmailVerificationConfigured
+        ? "six-digit email codes ready"
+        : "SMTP not configured",
     },
   });
 });

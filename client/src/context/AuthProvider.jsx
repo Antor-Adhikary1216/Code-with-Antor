@@ -1,16 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   onIdTokenChanged,
   reload,
-  sendEmailVerification,
   signInWithPopup,
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
 } from "firebase/auth";
 import { auth, isFirebaseConfigured } from "../firebase/firebase.config";
+import { api } from "../utils/api";
 import { AuthContext } from "./authContext";
 
 const googleProvider = new GoogleAuthProvider();
@@ -20,6 +20,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(isFirebaseConfigured);
   const [authRevision, setAuthRevision] = useState(0);
+  const [verificationNotice, setVerificationNotice] = useState(null);
 
   useEffect(() => {
     if (!auth) {
@@ -41,7 +42,13 @@ export function AuthProvider({ children }) {
       );
     }
 
-    return signInWithEmailAndPassword(auth, email, password);
+    const credential = await signInWithEmailAndPassword(auth, email, password);
+
+    if (!credential.user.emailVerified) {
+      await requestVerificationCode(credential.user);
+    }
+
+    return credential;
   }
 
   async function loginWithGoogle() {
@@ -58,18 +65,18 @@ export function AuthProvider({ children }) {
     );
 
     await updateProfile(credential.user, { displayName });
-    await sendEmailVerification(credential.user);
     await credential.user.getIdToken(true);
+    await requestVerificationCode(credential.user);
     setAuthRevision((current) => current + 1);
 
     return credential;
   }
 
-  async function resendVerificationEmail() {
+  async function resendVerificationCode() {
     requireFirebase();
 
     if (!auth.currentUser) {
-      throw new Error("Sign in before requesting a verification email.");
+      throw new Error("Sign in before requesting a verification code.");
     }
 
     await reload(auth.currentUser);
@@ -78,7 +85,27 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    await sendEmailVerification(auth.currentUser);
+    const token = await auth.currentUser.getIdToken();
+    const response = await api.sendVerificationCode(token);
+    setVerificationNotice({ type: "success", message: response.message });
+    return response;
+  }
+
+  async function confirmVerificationCode(code) {
+    requireFirebase();
+
+    if (!auth.currentUser) {
+      throw new Error("Sign in before confirming a verification code.");
+    }
+
+    const token = await auth.currentUser.getIdToken();
+    const response = await api.confirmVerificationCode(token, code);
+    await reload(auth.currentUser);
+    await auth.currentUser.getIdToken(true);
+    setUser(auth.currentUser);
+    setAuthRevision((current) => current + 1);
+    setVerificationNotice(null);
+    return response;
   }
 
   async function refreshUser() {
@@ -101,23 +128,33 @@ export function AuthProvider({ children }) {
     }
   }
 
-  const value = useMemo(
-    () => ({
-      user,
-      authRevision,
-      isAuthLoading,
-      isFirebaseConfigured,
-      login,
-      loginWithGoogle,
-      register,
-      resendVerificationEmail,
-      refreshUser,
-      logout,
-    }),
-    [user, isAuthLoading, authRevision],
-  );
+  const value = {
+    user,
+    authRevision,
+    verificationNotice,
+    isAuthLoading,
+    isFirebaseConfigured,
+    login,
+    loginWithGoogle,
+    register,
+    resendVerificationCode,
+    confirmVerificationCode,
+    refreshUser,
+    logout,
+  };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+
+  async function requestVerificationCode(firebaseUser) {
+    const token = await firebaseUser.getIdToken();
+
+    try {
+      const response = await api.sendVerificationCode(token);
+      setVerificationNotice({ type: "success", message: response.message });
+    } catch (error) {
+      setVerificationNotice({ type: "error", message: error.message });
+    }
+  }
 }
 
 function requireFirebase() {

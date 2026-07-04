@@ -32,6 +32,36 @@ const userSchema = new mongoose.Schema(
       default: "password",
       trim: true,
     },
+    verificationCodeHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    verificationCodeExpiresAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+    verificationLastSentAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+    verificationAttemptsRemaining: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+    verificationWindowStartedAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+    verificationSendsInWindow: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
     role: {
       type: String,
       enum: ["user", "admin"],

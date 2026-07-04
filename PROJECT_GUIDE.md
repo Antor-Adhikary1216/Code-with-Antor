@@ -67,14 +67,17 @@ client/
 
 1. The visitor submits `LoginForm`.
 2. `AuthProvider` sends email/password or Google credentials to Firebase.
-3. Email/password registration sends a verification link; Google accounts are
-   already verified by Google.
-4. Firebase restores the user automatically on future page loads.
-5. `PrivateRoute` waits for that check. It redirects guests to `/login` and
+3. Email/password registration or unverified login asks the API to send a
+   six-digit code. Google accounts are already verified by Google.
+4. The API hashes the code, stores its expiry and attempt limits in MongoDB, and
+   sends the code through SMTP.
+5. After a correct code, Firebase Admin and MongoDB are updated immediately.
+6. Firebase restores the user automatically on future page loads.
+7. `PrivateRoute` waits for that check. It redirects guests to `/login` and
    unverified accounts to `/verify-email`.
-6. The dashboard gets a Firebase JWT ID token and sends it to
+8. The dashboard gets a Firebase JWT ID token and sends it to
    `POST /api/auth/session`.
-7. The backend verifies the token before creating or returning the MongoDB user
+9. The backend verifies the token before creating or returning the MongoDB user
    profile.
 
 Keeping Firebase behavior in `AuthProvider` means pages do not need to know how
@@ -91,7 +94,8 @@ server/
 │   ├── controllers/
 │   │   ├── authController.js       Syncs authenticated users
 │   │   ├── contactController.js    Saves contact messages
-│   │   └── projectController.js    Project CRUD business logic
+│   │   ├── projectController.js    Project CRUD business logic
+│   │   └── verificationController.js  Six-digit code lifecycle
 │   ├── middleware/
 │   │   ├── authMiddleware.js       Token and admin checks
 │   │   ├── databaseMiddleware.js   Blocks DB routes when disconnected
@@ -106,6 +110,8 @@ server/
 │   │   ├── authRoutes.js           `/api/auth` endpoints
 │   │   ├── contactRoutes.js        `/api/contact` endpoints
 │   │   └── projectRoutes.js        `/api/projects` endpoints
+│   ├── services/
+│   │   └── emailVerification.js    Secure code hashing and SMTP delivery
 │   ├── utils/
 │   │   ├── AppError.js             Expected API error type
 │   │   ├── asyncHandler.js         Passes async errors to Express
@@ -153,6 +159,8 @@ how to update a project is a controller problem.
 | `GET`    | `/api/projects/:slug` | Returns one MongoDB project                   | Public               |
 | `POST`   | `/api/contact`        | Validates and saves a message                 | Public, rate-limited |
 | `POST`   | `/api/auth/session`   | Verifies Firebase and syncs a user            | Signed-in user       |
+| `POST`   | `/api/auth/verification/send` | Emails a six-digit code              | Signed-in user       |
+| `POST`   | `/api/auth/verification/confirm` | Confirms the code                  | Signed-in user       |
 | `POST`   | `/api/projects`       | Creates a project                             | Firebase admin       |
 | `PUT`    | `/api/projects/:slug` | Updates a project                             | Firebase admin       |
 | `DELETE` | `/api/projects/:slug` | Deletes a project                             | Firebase admin       |
@@ -170,7 +178,8 @@ Never place secret keys directly in source files.
 2. Add the public Firebase web configuration.
 3. Copy `server/.env.example` to `server/.env`.
 4. Add the MongoDB URI and private Firebase Admin credentials.
-5. Restart `npm run dev` after changing environment files.
+5. Add SMTP credentials and an `OTP_HMAC_SECRET` for code delivery.
+6. Restart `npm run dev` after changing environment files.
 
 The project requires Node.js 22 or newer. If credentials are missing, the
 public frontend and `/api/health` still work, while protected or database routes

@@ -10,6 +10,7 @@ describe("API application", () => {
     expect(response.body.status).toBe("ok");
     expect(response.body.services).toHaveProperty("database");
     expect(response.body.services).toHaveProperty("firebaseAdmin");
+    expect(response.body.services).toHaveProperty("emailVerification");
   });
 
   it("returns a clear message for unknown routes", async () => {

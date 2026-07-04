@@ -35,7 +35,7 @@ export default function Register() {
           <h1 className="display-text mt-6 text-5xl">Join the private area.</h1>
           <p className="mt-3 leading-7 text-ink-600">
             Register with email or use Google. Email accounts must verify their
-            address before opening protected pages.
+            address with a six-digit code before opening protected pages.
           </p>
           <div className="mt-7">
             <RegisterForm
