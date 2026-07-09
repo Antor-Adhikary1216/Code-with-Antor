@@ -6,7 +6,11 @@ import {
   getProjects,
   updateProject,
 } from "../controllers/projectController.js";
-import { requireAdmin, requireAuth } from "../middleware/authMiddleware.js";
+import {
+  requireAdmin,
+  requireAuth,
+  requireVerifiedEmail,
+} from "../middleware/authMiddleware.js";
 import { requireDatabase } from "../middleware/databaseMiddleware.js";
 import { validateRequest } from "../middleware/validateMiddleware.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -20,6 +24,7 @@ projectRouter.get("/:slug", asyncHandler(getProjectBySlug));
 projectRouter.post(
   "/",
   requireAuth,
+  requireVerifiedEmail,
   requireAdmin,
   validateRequest(validateProject),
   asyncHandler(createProject),
@@ -27,6 +32,7 @@ projectRouter.post(
 projectRouter.put(
   "/:slug",
   requireAuth,
+  requireVerifiedEmail,
   requireAdmin,
   validateRequest(validateProject),
   asyncHandler(updateProject),
@@ -34,6 +40,7 @@ projectRouter.put(
 projectRouter.delete(
   "/:slug",
   requireAuth,
+  requireVerifiedEmail,
   requireAdmin,
   asyncHandler(deleteProject),
 );

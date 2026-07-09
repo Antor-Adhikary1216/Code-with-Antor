@@ -33,3 +33,16 @@ export function requireAdmin(request, _response, next) {
 
   return next();
 }
+
+export function requireVerifiedEmail(request, _response, next) {
+  if (!request.firebaseUser?.email_verified) {
+    return next(
+      new AppError(
+        "Verify your email address before accessing this resource.",
+        403,
+      ),
+    );
+  }
+
+  return next();
+}

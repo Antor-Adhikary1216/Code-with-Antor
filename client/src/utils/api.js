@@ -32,4 +32,15 @@ export const api = {
       method: "POST",
       headers: { Authorization: `Bearer ${firebaseToken}` },
     }),
+  sendVerificationCode: (firebaseToken) =>
+    request("/auth/verification/send", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${firebaseToken}` },
+    }),
+  confirmVerificationCode: (firebaseToken, code) =>
+    request("/auth/verification/confirm", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${firebaseToken}` },
+      body: JSON.stringify({ code }),
+    }),
 };
